@@ -1,10 +1,9 @@
-import { AppProvider } from "@shopify/shopify-app-react-router/react";
-import { useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Form, useActionData, useLoaderData } from "react-router";
 
 import { login } from "../../shopify.server";
 import { loginErrorMessage } from "./error.server";
+import styles from "../_index/styles.module.css";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const errors = loginErrorMessage(await login(request));
@@ -23,27 +22,25 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 export default function Auth() {
   const loaderData = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
-  const [shop, setShop] = useState("");
   const { errors } = actionData || loaderData;
 
+  // This form is hosted outside Shopify Admin; loading App Bridge here would
+  // be incorrect with SDK 4.x. Native form controls also work without JS.
   return (
-    <AppProvider embedded={false}>
-      <s-page>
-        <Form method="post">
-        <s-section heading="Log in">
-          <s-text-field
-            name="shop"
-            label="Shop domain"
-            details="example.myshopify.com"
-            value={shop}
-            onChange={(e) => setShop(e.currentTarget.value)}
-            autocomplete="on"
-            error={errors.shop}
-          ></s-text-field>
-          <s-button type="submit">Log in</s-button>
-        </s-section>
+    <main className={styles.page}>
+      <section className={styles.section}>
+        <h1>Log in</h1>
+        <Form method="post" className={styles.form}>
+          <label className={styles.srOnly} htmlFor="shop-domain">Shop domain</label>
+          <input id="shop-domain" name="shop" placeholder="example.myshopify.com"
+            autoComplete="url" aria-invalid={Boolean(errors.shop)}
+            aria-describedby="shop-help" />
+          <button type="submit">Log in</button>
         </Form>
-      </s-page>
-    </AppProvider>
+        <p id="shop-help" role={errors.shop ? "alert" : undefined} className={styles.formHelp}>
+          {errors.shop || "Example: example.myshopify.com"}
+        </p>
+      </section>
+    </main>
   );
 }
