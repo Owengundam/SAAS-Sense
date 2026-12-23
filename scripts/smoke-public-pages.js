@@ -60,6 +60,19 @@ try {
   assert.match(html, /This is an example, not a live supplier result/);
   assert.match(html, /\$49/);
   assert.doesNotMatch(html, /Monitoring cadence confirmed during setup/);
+  // Standalone login must work without a Shopify Admin App Bridge instance.
+  const loginPage = await handle(new Request("https://public-page-smoke.example/auth/login"));
+  assert.equal(loginPage.status, 200);
+  const loginHtml = await loginPage.text();
+  assert.match(loginHtml, /<input[^>]*name="shop"/);
+  assert.match(loginHtml, /<button type="submit">Log in<\/button>/);
+  assert.doesNotMatch(loginHtml, /app-bridge\.js/);
+  const invalidLogin = await handle(new Request("https://public-page-smoke.example/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ shop: "invalid shop!" }),
+  }));
+  assert.equal(invalidLogin.status, 200);
+  assert.match(await invalidLogin.text(), /Please enter a valid shop domain to log in/);
   const health = await handle(new Request("https://public-page-smoke.example/health"));
   assert.equal(health.status, 200);
   assert.equal((await health.json()).captureProviderMode, "mock");

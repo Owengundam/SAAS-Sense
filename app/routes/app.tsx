@@ -6,6 +6,7 @@ import { AppProvider } from "@shopify/shopify-app-react-router/react";
 import { authenticate } from "../shopify.server";
 import { ensureTenant } from "../core.server";
 import { requirePaidPlan } from "../billing-gate.server";
+import { POLARIS_URL } from "../polaris";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin, redirect, session } = await authenticate.admin(request);
@@ -21,7 +22,7 @@ export default function App() {
   const { apiKey } = useLoaderData<typeof loader>();
 
   return (
-    <AppProvider embedded apiKey={apiKey}>
+    <AppProvider apiKey={apiKey} polarisUrl={POLARIS_URL}>
       <s-app-nav>
         <s-link href="/app">Watchlist</s-link>
         <s-link href="/app/settings">Settings</s-link>
